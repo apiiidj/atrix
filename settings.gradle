@@ -4,6 +4,12 @@ pluginManagement {
             name = 'Fabric'
             url = 'https://maven.fabricmc.net/'
         }
+        // Miroir de Maven Central : les runners GitHub partagent leurs IP et
+        // se font régulièrement limiter (HTTP 429) par repo.maven.apache.org.
+        maven {
+            name = 'MavenCentralMirror'
+            url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+        }
         mavenCentral()
         gradlePluginPortal()
     }

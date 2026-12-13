@@ -16,10 +16,11 @@ base {
 }
 
 repositories {
-    // Dépôts nécessaires même si les dépendances sont optionnelles :
-    // Modrinth (Sodium/Iris/Baritone si publiés), Terraformers (Mod Menu).
-    maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
-    maven { url = 'https://maven.terraformersmc.com/releases/' }
+    // Miroir de Maven Central (évite les HTTP 429 des IP partagées des CI).
+    maven {
+        name = 'MavenCentralMirror'
+        url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+    }
     mavenCentral()
 }
 

@@ -47,6 +47,20 @@ jobs:
       - name: Rendre le wrapper exécutable
         run: chmod +x gradlew
 
+      # Téléchargement des dépendances avec plusieurs tentatives : les
+      # dépôts Maven publics limitent parfois le débit (HTTP 429).
+      - name: Résoudre les dépendances (avec retries)
+        run: |
+          for attempt in 1 2 3; do
+            echo "Tentative $attempt…"
+            if ./gradlew dependencies --console=plain; then
+              exit 0
+            fi
+            sleep $((attempt * 20))
+          done
+          echo "Résolution des dépendances impossible après 3 tentatives"
+          exit 1
+
       - name: Compiler
         id: compile
         run: |
