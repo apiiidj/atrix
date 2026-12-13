@@ -26,7 +26,8 @@ public abstract class Module {
     private final String name;
     private final Category category;
     private final String description;
-    private final Settings settings = new Settings();
+    /** Réglages du module (protégé : les sous-classes y ajoutent les leurs). */
+    protected final Settings settings = new Settings();
 
     private boolean enabled;
     /** Animation 0..1 pilotant le toggle dans le ClickGUI. */

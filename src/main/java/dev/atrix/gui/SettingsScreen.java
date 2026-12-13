@@ -40,7 +40,7 @@ public class SettingsScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        graphics.blurredBackground(1.0f);
+        super.renderBackground(graphics, mouseX, mouseY, delta);
         Render2D.rect(graphics, 0, 0, width, height, 0x99000000);
     }
 

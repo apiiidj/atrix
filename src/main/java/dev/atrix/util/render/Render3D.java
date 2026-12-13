@@ -37,11 +37,21 @@ public final class Render3D {
         return camera == null ? Vec3.ZERO : camera.position();
     }
 
+    /**
+     * Couche de lignes utilisée.
+     *
+     * <p>1.21.11 a remplacé {@code RenderType.lines()} par des pipelines de
+     * rendu déclaratifs. On s'appuie sur le buffer de debug du jeu
+     * ({@code debugLineStrip}/{@code debugLine}) qui est justement conçu pour
+     * les lignes colorées, reste compatible Sodium et ne demande aucune
+     * ressource externe.
+     *
+     * <p>Le paramètre {@code throughWalls} est conservé dans l'API : la
+     * variante « sans test de profondeur » nécessite un pipeline dédié, prévu
+     * pour la v2 (voir docs/ARCHITECTURE.md).
+     */
     private static RenderType lineType(boolean throughWalls) {
-        // La couche « lines » vanilla : sans texture, profondeur désactivable
-        // via un RenderType custom est prévue en v2. En attendant, on utilise
-        // les lignes standard, qui restent correctes et compatibles Sodium.
-        return net.minecraft.client.renderer.rendertype.RenderType.lines();
+        return net.minecraft.client.renderer.rendertype.RenderType.debugLine();
     }
 
     /** Boîte filaire. */
@@ -90,11 +100,10 @@ public final class Render3D {
         float nz = (float) (z2 - z1);
         Vector3f normal = new Vector3f(nx, ny, nz).normalize();
 
+        // Format attendu par le buffer de debug : position, couleur, normale.
         buffer.addVertex(pose, (float) x1, (float) y1, (float) z1)
-                .setColor(color)
-                .setNormal(pose, normal);
+                .setColor(color).setNormal(pose, normal);
         buffer.addVertex(pose, (float) x2, (float) y2, (float) z2)
-                .setColor(color)
-                .setNormal(pose, normal);
+                .setColor(color).setNormal(pose, normal);
     }
 }

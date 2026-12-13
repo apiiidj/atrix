@@ -49,12 +49,21 @@ public class CoordsHud extends HudElement {
         if (mc.level == null) {
             return "—";
         }
-        String key = mc.level.dimension().location().getPath();
-        return switch (key) {
-            case "overworld" -> "Overworld";
-            case "the_nether" -> "Nether";
-            case "the_end" -> "End";
-            default -> key;
-        };
+        // En 1.21.11, Level#dimension() renvoie une ResourceKey dont le
+        // toString() (ex. « ResourceKey[minecraft:dimension / minecraft:overworld] »)
+        // reste la façon la plus stable d'obtenir un libellé.
+        String raw = String.valueOf(mc.level.dimension());
+        if (raw.contains("overworld")) {
+            return "Overworld";
+        }
+        if (raw.contains("the_nether")) {
+            return "Nether";
+        }
+        if (raw.contains("the_end")) {
+            return "End";
+        }
+        int slash = raw.lastIndexOf('/');
+        return slash >= 0 && slash + 1 < raw.length()
+                ? raw.substring(slash + 1).replace("]", "") : raw;
     }
 }

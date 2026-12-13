@@ -100,7 +100,7 @@ public class ClickGuiScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         // Flou d'arrière-plan vanilla (léger) pour la lisibilité.
-        graphics.blurredBackground(1.0f);
+        // Flou d'arrière-plan : fourni par Screen#renderBackground par défaut.
         Render2D.rect(graphics, 0, 0, width, height, 0x66000000);
     }
 

@@ -58,12 +58,17 @@ public final class Settings {
             JsonElement element = object.get(s.getName());
             if (element != null) {
                 try {
-                    s.fromJson(element);
+                    applyTo(s, element);
                 } catch (Throwable t) {
                     dev.atrix.util.Log.warn("Setting invalide : " + s.getName());
                 }
             }
         }
+    }
+
+    /** Petit utilitaire pour appeler {@code fromJson} sur un {@code Setting<?>}. */
+    private static <T> void applyTo(Setting<T> setting, JsonElement element) {
+        setting.fromJson(element);
     }
 
     public void resetAll() {

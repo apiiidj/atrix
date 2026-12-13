@@ -93,6 +93,10 @@ public final class Theme {
         return text.getColor();
     }
 
+    public ColorSetting textSettingPublic() {
+        return text;
+    }
+
     public int textDim() {
         return textDim.getColor();
     }

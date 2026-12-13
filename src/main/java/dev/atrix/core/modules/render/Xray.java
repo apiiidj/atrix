@@ -8,6 +8,7 @@ package dev.atrix.core.modules.render;
 import dev.atrix.AtrixClient;
 import dev.atrix.core.Category;
 import dev.atrix.core.Module;
+import dev.atrix.core.event.Events;
 import dev.atrix.core.setting.BlockListSetting;
 import net.minecraft.world.level.block.Blocks;
 

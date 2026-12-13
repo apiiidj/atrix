@@ -96,23 +96,86 @@ public final class Keybind {
      * (ex. « Shift droit », « Bouton 4 de la souris »).
      */
     public Component displayName() {
-        if (isMouse()) {
-            String key = "key.mouse." + (mouseButton() + 1);
-            String fallback = "Souris " + (mouseButton() + 1);
-            return Component.translatable(key).withFallback(fallback);
-        }
-        // Les touches GLFW sont exposées par Minecraft via KeyMapping.
-        return net.minecraft.client.KeyMapping.createNameSupplier(
-                com.mojang.blaze3d.platform.InputConstants.getKey(
-                        com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM, code))
-                .get();
+        return Component.literal(displayString());
     }
 
+    /**
+     * Nom lisible, sans dépendre d'une API de traduction qui peut changer :
+     * table des touches courantes + repli « Touche <code> ».
+     */
     public String displayString() {
-        return displayName().getString();
+        if (isMouse()) {
+            return switch (mouseButton()) {
+                case 0 -> "Clic gauche";
+                case 1 -> "Clic droit";
+                case 2 -> "Clic molette";
+                default -> "Souris " + (mouseButton() + 1);
+            };
+        }
+        String name = NAMES.get(code);
+        return name != null ? name : "Touche " + code;
     }
 
-    /** Nom court pour les logs et les commandes. */
+    /** Noms français des touches les plus utilisées. */
+    private static final java.util.Map<Integer, String> NAMES = new java.util.HashMap<>();
+
+    static {
+        NAMES.put(GLFW.GLFW_KEY_RIGHT_SHIFT, "Shift droit");
+        NAMES.put(GLFW.GLFW_KEY_LEFT_SHIFT, "Shift gauche");
+        NAMES.put(GLFW.GLFW_KEY_LEFT_CONTROL, "Ctrl gauche");
+        NAMES.put(GLFW.GLFW_KEY_RIGHT_CONTROL, "Ctrl droit");
+        NAMES.put(GLFW.GLFW_KEY_LEFT_ALT, "Alt gauche");
+        NAMES.put(GLFW.GLFW_KEY_RIGHT_ALT, "Alt droit");
+        NAMES.put(GLFW.GLFW_KEY_TAB, "Tab");
+        NAMES.put(GLFW.GLFW_KEY_SPACE, "Espace");
+        NAMES.put(GLFW.GLFW_KEY_ENTER, "Entrée");
+        NAMES.put(GLFW.GLFW_KEY_BACKSPACE, "Retour arrière");
+        NAMES.put(GLFW.GLFW_KEY_DELETE, "Suppr");
+        NAMES.put(GLFW.GLFW_KEY_INSERT, "Inser");
+        NAMES.put(GLFW.GLFW_KEY_HOME, "Origine");
+        NAMES.put(GLFW.GLFW_KEY_END, "Fin");
+        NAMES.put(GLFW.GLFW_KEY_PAGE_UP, "Page haut");
+        NAMES.put(GLFW.GLFW_KEY_PAGE_DOWN, "Page bas");
+        NAMES.put(GLFW.GLFW_KEY_UP, "Flèche haut");
+        NAMES.put(GLFW.GLFW_KEY_DOWN, "Flèche bas");
+        NAMES.put(GLFW.GLFW_KEY_LEFT, "Flèche gauche");
+        NAMES.put(GLFW.GLFW_KEY_RIGHT, "Flèche droite");
+        NAMES.put(GLFW.GLFW_KEY_CAPS_LOCK, "Verr. maj.");
+        NAMES.put(GLFW.GLFW_KEY_GRAVE_ACCENT, "²");
+        NAMES.put(GLFW.GLFW_KEY_MINUS, "-");
+        NAMES.put(GLFW.GLFW_KEY_EQUAL, "=");
+        NAMES.put(GLFW.GLFW_KEY_LEFT_BRACKET, "[");
+        NAMES.put(GLFW.GLFW_KEY_RIGHT_BRACKET, "]");
+        NAMES.put(GLFW.GLFW_KEY_SEMICOLON, ";");
+        NAMES.put(GLFW.GLFW_KEY_APOSTROPHE, "'");
+        NAMES.put(GLFW.GLFW_KEY_COMMA, ",");
+        NAMES.put(GLFW.GLFW_KEY_PERIOD, ".");
+        NAMES.put(GLFW.GLFW_KEY_SLASH, "/");
+        NAMES.put(GLFW.GLFW_KEY_BACKSLASH, "\\");
+        NAMES.put(GLFW.GLFW_KEY_F1, "F1");
+        NAMES.put(GLFW.GLFW_KEY_F2, "F2");
+        NAMES.put(GLFW.GLFW_KEY_F3, "F3");
+        NAMES.put(GLFW.GLFW_KEY_F4, "F4");
+        NAMES.put(GLFW.GLFW_KEY_F5, "F5");
+        NAMES.put(GLFW.GLFW_KEY_F6, "F6");
+        NAMES.put(GLFW.GLFW_KEY_F7, "F7");
+        NAMES.put(GLFW.GLFW_KEY_F8, "F8");
+        NAMES.put(GLFW.GLFW_KEY_F9, "F9");
+        NAMES.put(GLFW.GLFW_KEY_F10, "F10");
+        NAMES.put(GLFW.GLFW_KEY_F11, "F11");
+        NAMES.put(GLFW.GLFW_KEY_F12, "F12");
+        for (int i = GLFW.GLFW_KEY_A; i <= GLFW.GLFW_KEY_Z; i++) {
+            NAMES.put(i, String.valueOf((char) ('A' + (i - GLFW.GLFW_KEY_A))));
+        }
+        for (int i = GLFW.GLFW_KEY_0; i <= GLFW.GLFW_KEY_9; i++) {
+            NAMES.put(i, String.valueOf((char) ('0' + (i - GLFW.GLFW_KEY_0))));
+        }
+        for (int i = GLFW.GLFW_KEY_KP_0; i <= GLFW.GLFW_KEY_KP_9; i++) {
+            NAMES.put(i, "Pavé " + (i - GLFW.GLFW_KEY_KP_0));
+        }
+    }
+
+    /** Nom technique pour la sérialisation texte. */
     public String serializedName() {
         if (isMouse()) {
             return "mouse:" + mouseButton();
