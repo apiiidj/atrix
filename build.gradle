@@ -1,0 +1,106 @@
+// ============================================================================
+//  Atrix Client — build Fabric (Loom)
+//  Minecraft 1.21.11 · Fabric Loader 0.20.1 · Fabric API 0.141.7 · Java 21
+//  Voir gradle.properties pour toutes les versions et docs/AUDIT.md.
+// ============================================================================
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    // Dépôts nécessaires même si les dépendances sont optionnelles :
+    // Modrinth (Sodium/Iris/Baritone si publiés), Terraformers (Mod Menu).
+    maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+    mavenCentral()
+}
+
+// --- Configuration spéciale pour Baritone (API seule, jamais embarquée) -----
+configurations {
+    // Dépendance de compilation « souple » : n'échoue jamais le build.
+    baritoneApi {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+}
+
+dependencies {
+    // Minecraft + mappings officiels (Yarn disparaît après 1.21.11)
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Mod Menu : bouton « Configurer » — optionnel, jamais requis au runtime
+    modCompileOnly("com.terraformersmc:modmenu:15.0.0") { transitive = false }
+
+    // Compat rendu : uniquement en compilation, aucun conflit mixin
+    modCompileOnly("maven.modrinth:sodium:mc1.21.11-0.8.15-fabric") { transitive = false }
+    modCompileOnly("maven.modrinth:iris:1.10.2+1.21.11-fabric") { transitive = false }
+
+    // Baritone : API uniquement. Jamais de modImplementation (pas de jar-in-jar,
+    // licence LGPL-3.0) et jamais de dépendance dure dans fabric.mod.json.
+    // La classe BaritoneBridge est chargée paresseusement et tolère l'absence.
+    baritoneApi("baritone:baritone-api:${project.baritone_version}") { transitive = false }
+}
+
+// --- Résolution tolérante de Baritone ---------------------------------------
+// Si le jar n'est pas trouvé sur les dépôts (ou si -PbaritoneJar= est fourni),
+// on l'ajoute manuellement au classpath de compilation. Dans tous les cas,
+// une absence de Baritone ne DOIT PAS faire échouer le build.
+def baritoneJarPath = project.findProperty('baritoneJar')?.toString()
+if (baritoneJarPath != null) {
+    dependencies.add('compileOnly', files(baritoneJarPath))
+}
+
+// --- Ressources --------------------------------------------------------------
+processResources {
+    inputs.property 'version', project.version
+
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version,
+               'minecraft_version': project.minecraft_version,
+               'loader_version': project.loader_version
+    }
+}
+
+// --- Java 21 ----------------------------------------------------------------
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 21
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+    from('CREDITS.md') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
+
+// --- Publication locale (non utilisée en CI) --------------------------------
+publishing {
+    publications {
+        create('mavenJava', MavenPublication) {
+            artifactId = project.base.archivesName.get()
+            from components.java
+        }
+    }
+}
