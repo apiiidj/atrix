@@ -112,8 +112,8 @@ public final class Render3D {
 
         // Format attendu par le buffer de debug : position, couleur, normale.
         buffer.addVertex(pose, (float) x1, (float) y1, (float) z1)
-                .setColor(color).setNormal(pose, normal);
+                .setColor(color).setNormal(pose, normal).setLineWidth(2.0f);
         buffer.addVertex(pose, (float) x2, (float) y2, (float) z2)
-                .setColor(color).setNormal(pose, normal);
+                .setColor(color).setNormal(pose, normal).setLineWidth(2.0f);
     }
 }
