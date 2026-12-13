@@ -18,20 +18,28 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
 
-      # Loom 1.19 (plugin de build pour 1.21.11) nécessite un JVM 25 pour
-      # tourner. Le mod, lui, est compilé et packagé pour Java 21 (toolchain
-      # Gradle). C'est la configuration utilisée par Wurst7 sur 1.21.11.
-      - name: Installer le JDK 25 (Temurin) pour Gradle
+      # Loom 1.19 (plugin de build pour 1.21.11) exige un JVM 25 pour tourner.
+      # Le mod, lui, est compilé et packagé pour Java 21 via une toolchain
+      # Gradle : on installe donc les DEUX JDK, le 25 en dernier pour que
+      # JAVA_HOME (donc Gradle) utilise bien Java 25.
+      - name: Installer le JDK 21 (cible du mod)
+        id: jdk21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Installer le JDK 25 (JVM de Gradle)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "25"
 
-      - name: Installer le JDK 21 (cible du mod)
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
+      - name: Déclarer le JDK 21 comme toolchain Gradle
+        run: |
+          mkdir -p "$HOME/.gradle"
+          echo "org.gradle.java.installations.paths=${{ steps.jdk21.outputs.path }}" >> "$HOME/.gradle/gradle.properties"
+          java -version
 
       - name: Configurer Gradle (cache)
         uses: gradle/actions/setup-gradle@v4
@@ -80,16 +88,23 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
 
-      - name: Installer le JDK 25 (Gradle) et le JDK 21 (cible)
+      - name: Installer le JDK 21 (cible du mod)
+        id: jdk21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Installer le JDK 25 (JVM de Gradle)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "25"
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
+      - name: Déclarer le JDK 21 comme toolchain Gradle
+        run: |
+          mkdir -p "$HOME/.gradle"
+          echo "org.gradle.java.installations.paths=${{ steps.jdk21.outputs.path }}" >> "$HOME/.gradle/gradle.properties"
 
       - name: Configurer Gradle (cache)
         uses: gradle/actions/setup-gradle@v4
