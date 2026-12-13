@@ -1,0 +1,156 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compiler (Java 21)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      # Loom 1.19 (plugin de build pour 1.21.11) exige un JVM 25 pour tourner.
+      # Le mod, lui, est compilé et packagé pour Java 21 via une toolchain
+      # Gradle : on installe donc les DEUX JDK, le 25 en dernier pour que
+      # JAVA_HOME (donc Gradle) utilise bien Java 25.
+      - name: Installer le JDK 21 (cible du mod)
+        id: jdk21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Installer le JDK 25 (JVM de Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Déclarer le JDK 21 comme toolchain Gradle
+        run: |
+          mkdir -p "$HOME/.gradle"
+          echo "org.gradle.java.installations.paths=${{ steps.jdk21.outputs.path }}" >> "$HOME/.gradle/gradle.properties"
+          java -version
+
+      - name: Configurer Gradle (cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Rendre le wrapper exécutable
+        run: chmod +x gradlew
+
+      # Téléchargement des dépendances avec plusieurs tentatives : les
+      # dépôts Maven publics limitent parfois le débit (HTTP 429).
+      - name: Résoudre les dépendances (avec retries)
+        run: |
+          for attempt in 1 2 3; do
+            echo "Tentative $attempt…"
+            if ./gradlew dependencies --console=plain; then
+              exit 0
+            fi
+            sleep $((attempt * 20))
+          done
+          echo "Résolution des dépendances impossible après 3 tentatives"
+          exit 1
+
+      - name: Compiler
+        id: compile
+        run: |
+          set +e
+          ./gradlew build --stacktrace --console=plain 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            python3 .github/scripts/report_errors.py build.log
+            echo "#### Extrait du log (50 dernières lignes)" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -50 build.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$code"
+
+      # Diagnostic : affiche les fabriques de RenderType disponibles dans la
+      # version de Minecraft utilisée (utile quand une API de rendu a changé).
+      - name: Diagnostic des API de rendu
+        if: failure()
+        continue-on-error: true
+        run: |
+          JAR=$(find "$HOME/.gradle/caches" -name '*minecraft*.jar' 2>/dev/null | grep -Ei 'mapped|merged|named' | head -1)
+          echo "jar=$JAR"
+          if [ -n "$JAR" ]; then
+            for CLS in net.minecraft.client.renderer.rendertype.RenderType net.minecraft.client.renderer.rendertype.RenderTypes; do
+              echo "=== $CLS"
+              javap -cp "$JAR" "$CLS" 2>/dev/null | grep -Ei 'line|debug' | head -25 || true
+            done
+          fi
+
+      - name: Afficher les artefacts produits
+        if: always()
+        run: ls -la build/libs || true
+
+      - name: Téléverser le jar
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atrix-jar
+          if-no-files-found: error
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+            !build/libs/*-dev.jar
+
+  release:
+    name: Release (tag v*)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer le JDK 21 (cible du mod)
+        id: jdk21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Installer le JDK 25 (JVM de Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Déclarer le JDK 21 comme toolchain Gradle
+        run: |
+          mkdir -p "$HOME/.gradle"
+          echo "org.gradle.java.installations.paths=${{ steps.jdk21.outputs.path }}" >> "$HOME/.gradle/gradle.properties"
+
+      - name: Configurer Gradle (cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Rendre le wrapper exécutable
+        run: chmod +x gradlew
+
+      - name: Compiler
+        run: ./gradlew build --stacktrace
+
+      - name: Créer la GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Atrix ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            build/libs/*.jar
+          fail_on_unmatched_files: false
+          draft: false
+          prerelease: false

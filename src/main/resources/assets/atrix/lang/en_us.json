@@ -1,0 +1,16 @@
+{
+  "atrix.name": "Atrix",
+  "atrix.gui.search": "Search modules…",
+  "atrix.gui.favorites": "Favorites",
+  "atrix.gui.bind": "Bind",
+  "atrix.gui.bind_listening": "Press a key… (Esc cancels, Del clears)",
+  "atrix.gui.conflict.title": "Key already in use",
+  "atrix.gui.conflict.replace": "Replace",
+  "atrix.gui.conflict.cancel": "Cancel",
+  "atrix.gui.settings": "Settings",
+  "atrix.gui.hud_editor": "HUD editor",
+  "atrix.gui.onboarding.step1": "Press Right Shift to open the menu",
+  "atrix.onboarding.next": "Next",
+  "atrix.onboarding.done": "Finish",
+  "atrix.onboarding.skip": "Skip (Esc)"
+}

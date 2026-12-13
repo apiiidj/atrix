@@ -1,0 +1,16 @@
+{
+  "atrix.name": "Atrix",
+  "atrix.gui.search": "Rechercher un module…",
+  "atrix.gui.favorites": "Favoris",
+  "atrix.gui.bind": "Bind",
+  "atrix.gui.bind_listening": "Appuie sur une touche… (Échap annule, Suppr retire)",
+  "atrix.gui.conflict.title": "Touche déjà utilisée",
+  "atrix.gui.conflict.replace": "Remplacer",
+  "atrix.gui.conflict.cancel": "Annuler",
+  "atrix.gui.settings": "Paramètres",
+  "atrix.gui.hud_editor": "Éditeur de HUD",
+  "atrix.gui.onboarding.step1": "Appuie sur Shift droit pour ouvrir le menu",
+  "atrix.onboarding.next": "Suivant",
+  "atrix.onboarding.done": "Terminer",
+  "atrix.onboarding.skip": "Passer (Échap)"
+}

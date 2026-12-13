@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "atrix",
+  "version": "${version}",
+  "name": "Atrix",
+  "description": "Client utilitaire tout-en-un pour Minecraft 1.21.11 (Fabric) : modules, HUD et automatisation.",
+  "authors": [
+    "Atrix contributors"
+  ],
+  "contact": {
+    "homepage": "https://github.com/apiiidj/atrix",
+    "sources": "https://github.com/apiiidj/atrix"
+  },
+  "license": "GPL-3.0",
+  "icon": "assets/atrix/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.atrix.AtrixClient"
+    ]
+  },
+  "mixins": [
+    "atrix.mixins.json"
+  ],
+  "accessWidener": "atrix.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "recommends": {
+    "baritone": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

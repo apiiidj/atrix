@@ -1,0 +1,110 @@
+// ============================================================================
+//  Atrix Client — build Fabric (Loom)
+//  Minecraft 1.21.11 · Fabric Loader 0.20.1 · Fabric API 0.141.7 · Java 21
+//  Voir gradle.properties pour toutes les versions et docs/AUDIT.md.
+// ============================================================================
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    // Miroir de Maven Central (évite les HTTP 429 des IP partagées des CI).
+    maven {
+        name = 'MavenCentralMirror'
+        url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+    }
+    mavenCentral()
+}
+
+// --- Configuration spéciale pour Baritone (API seule, jamais embarquée) -----
+configurations {
+    // Dépendance de compilation « souple » : n'échoue jamais le build.
+    baritoneApi {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+}
+
+dependencies {
+    // Minecraft + mappings officiels (Yarn disparaît après 1.21.11)
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Note : aucune dépendance de mods tiers n'est nécessaire au code
+    // d'Atrix. On évite volontairement Sodium/Iris/Mod Menu en compilation
+    // pour que le build ne dépende pas de dépôts externes ; la compatibilité
+    // Sodium/Iris est assurée par le choix des API utilisées (voir README).
+
+    // Baritone : API uniquement. Jamais de modImplementation (pas de jar-in-jar,
+    // licence LGPL-3.0) et jamais de dépendance dure dans fabric.mod.json.
+    // La classe BaritoneBridge est chargée paresseusement et tolère l'absence.
+    baritoneApi("baritone:baritone-api:${project.baritone_version}") { transitive = false }
+}
+
+// --- Résolution tolérante de Baritone ---------------------------------------
+// Si le jar n'est pas trouvé sur les dépôts (ou si -PbaritoneJar= est fourni),
+// on l'ajoute manuellement au classpath de compilation. Dans tous les cas,
+// une absence de Baritone ne DOIT PAS faire échouer le build.
+def baritoneJarPath = project.findProperty('baritoneJar')?.toString()
+if (baritoneJarPath != null) {
+    dependencies.add('compileOnly', files(baritoneJarPath))
+}
+
+// --- Ressources --------------------------------------------------------------
+processResources {
+    inputs.property 'version', project.version
+
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version,
+               'minecraft_version': project.minecraft_version,
+               'loader_version': project.loader_version
+    }
+}
+
+// --- Java 21 ----------------------------------------------------------------
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 21
+}
+
+// Le mod cible Java 21, même si Gradle tourne sur un JVM plus récent
+// (Loom 1.19 exige Java 25). La toolchain garantit la bonne cible.
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+    from('CREDITS.md') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
+
+// --- Publication locale (non utilisée en CI) --------------------------------
+publishing {
+    publications {
+        create('mavenJava', MavenPublication) {
+            artifactId = project.base.archivesName.get()
+            from components.java
+        }
+    }
+}

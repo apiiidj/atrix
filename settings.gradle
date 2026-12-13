@@ -1,0 +1,21 @@
+pluginManagement {
+    repositories {
+        // Miroir de Maven Central en PREMIER : les runners CI partagent leurs
+        // adresses IP et se font régulièrement limiter (HTTP 429) par
+        // repo.maven.apache.org.
+        maven {
+            name = 'MavenCentralMirror'
+            url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+        }
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        mavenCentral()
+        gradlePluginPortal()
+        // Miroir de Maven Central : les runners GitHub partagent leurs IP et
+        // se font régulièrement limiter (HTTP 429) par repo.maven.apache.org.
+    }
+}
+
+rootProject.name = 'atrix'
