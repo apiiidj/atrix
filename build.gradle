@@ -78,10 +78,15 @@ tasks.withType(JavaCompile).configureEach {
     it.options.release = 21
 }
 
+// Le mod cible Java 21, même si Gradle tourne sur un JVM plus récent
+// (Loom 1.19 exige Java 25). La toolchain garantit la bonne cible.
 java {
     withSourcesJar()
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
 jar {
