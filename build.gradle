@@ -41,12 +41,10 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-    // Mod Menu : bouton « Configurer » — optionnel, jamais requis au runtime
-    modCompileOnly("com.terraformersmc:modmenu:15.0.0") { transitive = false }
-
-    // Compat rendu : uniquement en compilation, aucun conflit mixin
-    modCompileOnly("maven.modrinth:sodium:mc1.21.11-0.8.15-fabric") { transitive = false }
-    modCompileOnly("maven.modrinth:iris:1.10.2+1.21.11-fabric") { transitive = false }
+    // Note : aucune dépendance de mods tiers n'est nécessaire au code
+    // d'Atrix. On évite volontairement Sodium/Iris/Mod Menu en compilation
+    // pour que le build ne dépende pas de dépôts externes ; la compatibilité
+    // Sodium/Iris est assurée par le choix des API utilisées (voir README).
 
     // Baritone : API uniquement. Jamais de modImplementation (pas de jar-in-jar,
     // licence LGPL-3.0) et jamais de dépendance dure dans fabric.mod.json.
