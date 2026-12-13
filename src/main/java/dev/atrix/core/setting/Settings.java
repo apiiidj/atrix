@@ -68,12 +68,19 @@ public final class Settings {
 
     /** Petit utilitaire pour appeler {@code fromJson} sur un {@code Setting<?>}. */
     private static <T> void applyTo(Setting<T> setting, JsonElement element) {
-        setting.fromJson(element);
+        // Cast nécessaire : le type exact est inconnu au point d'appel.
+        @SuppressWarnings("unchecked")
+        Setting<Object> raw = (Setting<Object>) setting;
+        raw.fromJson(element);
     }
 
     public void resetAll() {
         for (Setting<?> s : settings) {
-            s.setSilently(s.getDefaultValue());
+            resetOne(s);
         }
+    }
+
+    private static <T> void resetOne(Setting<T> setting) {
+        setting.setSilently(setting.getDefaultValue());
     }
 }

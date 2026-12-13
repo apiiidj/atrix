@@ -76,6 +76,21 @@ jobs:
           fi
           exit "$code"
 
+      # Diagnostic : affiche les fabriques de RenderType disponibles dans la
+      # version de Minecraft utilisée (utile quand une API de rendu a changé).
+      - name: Diagnostic des API de rendu
+        if: failure()
+        continue-on-error: true
+        run: |
+          JAR=$(find "$HOME/.gradle/caches" -name '*minecraft*.jar' 2>/dev/null | grep -Ei 'mapped|merged|named' | head -1)
+          echo "jar=$JAR"
+          if [ -n "$JAR" ]; then
+            for CLS in net.minecraft.client.renderer.rendertype.RenderType net.minecraft.client.renderer.rendertype.RenderTypes; do
+              echo "=== $CLS"
+              javap -cp "$JAR" "$CLS" 2>/dev/null | grep -Ei 'line|debug' | head -25 || true
+            done
+          fi
+
       - name: Afficher les artefacts produits
         if: always()
         run: ls -la build/libs || true

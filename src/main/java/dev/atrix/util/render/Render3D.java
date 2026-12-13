@@ -51,13 +51,19 @@ public final class Render3D {
      * pour la v2 (voir docs/ARCHITECTURE.md).
      */
     private static RenderType lineType(boolean throughWalls) {
-        return net.minecraft.client.renderer.rendertype.RenderType.debugLine();
+        // Rempli à l'initialisation par AtrixRenderTypes (une seule source de
+        // vérité pour les couches de rendu).
+        return dev.atrix.util.render.AtrixRenderTypes.lines(throughWalls);
     }
 
     /** Boîte filaire. */
     public static void drawBox(PoseStack matrices, MultiBufferSource consumers,
                                AABB box, int color, boolean throughWalls) {
-        VertexConsumer buffer = consumers.getBuffer(lineType(throughWalls));
+        RenderType type = lineType(throughWalls);
+        if (type == null || consumers == null) {
+            return;
+        }
+        VertexConsumer buffer = consumers.getBuffer(type);
         PoseStack.Pose pose = matrices.last();
 
         double x1 = box.minX;
@@ -87,7 +93,11 @@ public final class Render3D {
     /** Ligne simple. */
     public static void drawLine(PoseStack matrices, MultiBufferSource consumers,
                                 Vec3 from, Vec3 to, int color, boolean throughWalls) {
-        VertexConsumer buffer = consumers.getBuffer(lineType(throughWalls));
+        RenderType type = lineType(throughWalls);
+        if (type == null || consumers == null) {
+            return;
+        }
+        VertexConsumer buffer = consumers.getBuffer(type);
         PoseStack.Pose pose = matrices.last();
         line(pose, buffer, from.x, from.y, from.z, to.x, to.y, to.z, color);
     }

@@ -233,7 +233,7 @@ public class ClickGuiScreen extends Screen {
         double favY = py + ph - 62;
         Render2D.rect(graphics, px + 12, favY - 6, SIDEBAR_WIDTH - 24, 1,
                 Render2D.withAlpha(theme.textDim(), 0.3f));
-        Render2D.text(graphics, mc.font, "★ Favoris", px + 17, favY + 2, theme.text);
+        Render2D.text(graphics, mc.font, "★ Favoris", px + 17, favY + 2, theme.text());
         Render2D.text(graphics, mc.font, "★ clic sur un module", px + 17, favY + 15, theme.textDim());
     }
 
